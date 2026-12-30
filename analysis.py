@@ -86,10 +86,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Energy functions
-
+## Distance-dependent Mehler-Solmajer dielectric function for electrostatics
 def mehler_solmajer_dielectric(r):
     return (86.9525 / (1.0 + 7.7839 * math.exp(-0.3153 * r))) - 8.5525
 
+## Calculate pairwise electrostatic interaction energy
 def calc_elec(atom1, atom2, r):
     q1 = atom1.xtra['charge']
     q2 = atom2.xtra['charge']
@@ -98,6 +99,7 @@ def calc_elec(atom1, atom2, r):
     eps_r = mehler_solmajer_dielectric(r)
     return 332.16 * (q1 * q2) / (eps_r * r)
 
+## Calculate pairwise Van der Waals interaction energy
 def calc_vdw(atom1, atom2, r):
     p1 = atom1.xtra['vdw']
     p2 = atom2.xtra['vdw']
@@ -108,6 +110,7 @@ def calc_vdw(atom1, atom2, r):
     sr6 = (sig_ij / r) ** 6
     return 4.0 * eps_ij * (sr6 ** 2 - sr6)
 
+## Compute solvation energy from atomic ASA and solvation parameters (fsrf)
 def calc_solvation(atoms):
     g_solv = 0.0
     for at in atoms:
@@ -118,6 +121,7 @@ def calc_solvation(atoms):
 
 
 # Total energy between chains A and B
+## Compute total electrostatic and VdW interaction energies between two chains
 def calc_pair_energies(chain1, chain2, cutoff=None):
     atoms1 = [a for a in chain1.get_atoms() if a.get_parent().id[0] == ' ']
     atoms2 = [a for a in chain2.get_atoms() if a.get_parent().id[0] == ' ']
@@ -142,9 +146,7 @@ chain_b = st[0]['B']
 e_elec_ab, e_vdw_ab = calc_pair_energies(chain_a, chain_b)
 g_solv_ab = calc_solvation(list(chain_a.get_atoms()) + list(chain_b.get_atoms()))
 
-# grep "^ATOM.* A " 2vgb_amberff.pdbqt > chainA.pdbqt
-# grep "^ATOM.* B " 2vgb_amberff.pdbqt > chainB.pdbqt
-
+## Compute atomic ASA and solvation energy for an isolated chain using NACCESS
 def calc_solvation_from_file(pdbqt_file, orig_chain, naccess_bin):
     tmp_st = parser.get_structure('CHAIN_SOLO', pdbqt_file)
     NACCESS_atomic(tmp_st[0], naccess_binary=naccess_bin)
@@ -161,6 +163,7 @@ def calc_solvation_from_file(pdbqt_file, orig_chain, naccess_bin):
 g_solv_a = calc_solvation_from_file('chainA.pdbqt', chain_a, args.naccess_bin)
 g_solv_b = calc_solvation_from_file('chainB.pdbqt', chain_b, args.naccess_bin)
 
+## Compute solvation energy change upon binding and sum all terms for total interaction energy
 dg_solv = g_solv_ab - g_solv_a - g_solv_b
 dg_total = e_elec_ab + e_vdw_ab + dg_solv
 
@@ -174,7 +177,7 @@ print(f"Delta G_solv: {dg_solv:10.2f} kcal/mol")
 print(f"----------------------------------------")
 print(f"TOTAL DELTA G (A-B):  {dg_total:10.2f} kcal/mol")
 
-# Load interface from 2VGB_interface.txt
+# Load interface residue IDs for chains A and B from 2VGB_interface.txt
 def load_interface_from_txt(filepath, chain_a, chain_b):
     iface_ids = {'A': set(), 'B': set()}
 
@@ -197,7 +200,8 @@ def load_interface_from_txt(filepath, chain_a, chain_b):
 
 iface_a, iface_b = load_interface_from_txt('2VGB_interface.txt', chain_a, chain_b)
 
-# Energy calculation
+# Interface pair analysis
+## Classify residue-residue interactions
 charged_pos = {'LYS', 'ARG', 'HIP', 'HID', 'HIE'}
 charged_neg = {'ASP', 'GLU'}
 hydrophobic = {'ALA', 'VAL', 'LEU', 'ILE', 'MET', 'PHE', 'TRP', 'PRO'}
@@ -249,7 +253,7 @@ for r1 in iface_a:
             inter_type = classify_pair(r1.get_resname(), r2.get_resname(), pair_elec, pair_vdw)
             pair_results.append((label_a, label_b, pair_elec, pair_vdw, pair_tot, inter_type))
 
-# Top 15 more relavant interactions
+# Top 15 most relevant interface interaction pairs
 pair_results.sort(key=lambda x: x[4])
 print("TOP 15 interaction pairs (A-B)")
 print(f"{'Res A':<10} {'Res B':<10} {'E_elec':>8} {'E_vdw':>8} {'Total':>8}   {'Type of interaction'}")
@@ -257,7 +261,7 @@ print("-" * 78)
 for row in pair_results[:15]:
     print(f"{row[0]:<10} {row[1]:<10} {row[2]:8.2f} {row[3]:8.2f} {row[4]:8.2f}   {row[5]}")
 
-#  Global energies summary plot
+# Global energies components
 plt.figure(figsize=(7, 5))
 labels = ['E_elec', 'E_vdw', 'ΔG_solv', 'ΔG_total']
 values = [e_elec_ab, e_vdw_ab, dg_solv, dg_total]
@@ -271,7 +275,7 @@ for i, v in enumerate(values):
 plt.tight_layout()
 plt.savefig('energy_summary.png', dpi=150)
 
-# Top 15 residues (hot-spots) of chain A
+# Top 15 residues (hot-spots) residues in chain A
 top_a = sorted(res_energy_a.items(), key=lambda x: x[1])[:15]
 plt.figure(figsize=(9, 5))
 plt.bar([x[0] for x in top_a], [x[1] for x in top_a], color='blue')
@@ -282,9 +286,11 @@ plt.tight_layout()
 plt.savefig('interface_hotspots.png', dpi=150)
 
 
-# Alanine Scanning in silico
+# STEP 3: Alanine Scanning in silico
+## Backbone and C-beta atoms retained when replacing a residue to alanine
 ALA_KEEP_ATOMS = {'N', 'CA', 'C', 'O', 'H', 'HN', 'HA', 'CB', 'HB', 'HB1', 'HB2', 'HB3', '1HB', '2HB', '3HB'}
 
+## Estimate ΔΔG of mutating a residue to alanine by removing side-chain atoms beyond C-beta
 def calc_ala_scan_ddg(res, other_iface_atoms):
     if res.get_resname() in ('ALA', 'GLY'):
         return 0.0, 0.0, 0.0
@@ -324,6 +330,7 @@ for r in iface_b:
     ala_b[label] = dt
     ala_results.append((label, de, dv, dt))
 
+# Top 15 hotspot residues from alanine scanning
 ala_results.sort(key=lambda x: x[3], reverse=True)
 print("TOP 15 Hot-spots")
 print(f"{'Residue':<12} {'ΔΔE_elec':>10} {'ΔΔE_vdw':>10} {'ΔΔG_total':>10}")
@@ -331,6 +338,7 @@ print("-" * 46)
 for row in ala_results[:15]:
     print(f"{row[0]:<12} {row[1]:10.2f} {row[2]:10.2f} {row[3]:10.2f}")
 
+# Alanine scanning bar plots highlighting hot-spots above the ΔΔG threshold
 def plot_ala_scan(data_dict, chain_label, filename, threshold=2.0):
     items = sorted(data_dict.items(), key=lambda x: x[1], reverse=True)
     plt.figure(figsize=(14, 5))
