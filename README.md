@@ -9,7 +9,7 @@ This repository contains the scripts, processed structure files, and force-field
 ### Scripts
 * **`interface_residues.py`**: Identifies the residues forming the A–B interface based on a distance cut-off.
 * **`prepare_files_from_gromacs.py`**: Extracts partial charges and van der Waals (VdW) parameters from GROMACS topology/structure outputs (`amber99sb-ildn` force field) to build `.pdbqt` and `.vdwprm` files.
-* **`analysis.py`**: Computes the A–B interaction energy ($\Delta G^{A-B}$) using electrostatic (Mehler-Solmajer dielectric), van der Waals, and solvation (ASA) terms, and evaluates interface hot-spots (*in silico* alanine scanning) and mutations.
+* **`analysis.py`**: Computes the A–B interaction energy  using electrostatic (Mehler-Solmajer dielectric), van der Waals, and solvation (ASA) terms, and evaluates interface hot-spots and mutations.
 
 ### Interface Definition
 * **`2VGB_interface.txt`**: List of interface residues identified between chains A and B.
