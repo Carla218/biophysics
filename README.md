@@ -2,12 +2,12 @@
 
 # PKLR (PDB: 2VGB) Protein-Protein Interface Energy Analysis
 
-This repository contains the scripts, processed structure files, and force-field parameters used to evaluate the interaction energy and mutational effects at the A–B subunit interface of human erythrocyte/liver pyruvate kinase (PKLR, PDB: `2VGB`).
+This repository contains the scripts, processed structure files, and force-field parameters used to evaluate the interaction energy and mutational effects at the A-B subunit interface of human erythrocyte/liver pyruvate kinase (PKLR, PDB: `2VGB`).
 
 ## Repository Structure
 
 ### Scripts
-* **`interface_residues.py`**: Identifies the residues forming the A–B interface based on a distance cut-off.
+* **`interface_residues.py`**: Identifies the residues forming the A-B interface based on a distance cut-off.
 * **`prepare_files_from_gromacs.py`**: Extracts partial charges and van der Waals (VdW) parameters from GROMACS topology/structure outputs (`amber99sb-ildn` force field) to build `.pdbqt` and `.vdwprm` files.
 * **`analysis.py`**: Computes the A-B interaction energy  using electrostatic (Mehler-Solmajer dielectric), Van der Waals, and solvation (ASA) terms, and evaluates interface hot-spots and mutations.
 
