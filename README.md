@@ -1,6 +1,6 @@
 # biophysics project
 
-# PKLR (PDB: 2VGB) Protein–Protein Interface Energy Analysis
+# PKLR (PDB: 2VGB) Protein-Protein Interface Energy Analysis
 
 This repository contains the scripts, processed structure files, and force-field parameters used to evaluate the interaction energy and mutational effects at the A–B subunit interface of human erythrocyte/liver pyruvate kinase (PKLR, PDB: `2VGB`).
 
@@ -9,7 +9,7 @@ This repository contains the scripts, processed structure files, and force-field
 ### Scripts
 * **`interface_residues.py`**: Identifies the residues forming the A–B interface based on a distance cut-off.
 * **`prepare_files_from_gromacs.py`**: Extracts partial charges and van der Waals (VdW) parameters from GROMACS topology/structure outputs (`amber99sb-ildn` force field) to build `.pdbqt` and `.vdwprm` files.
-* **`analysis.py`**: Computes the A–B interaction energy  using electrostatic (Mehler-Solmajer dielectric), van der Waals, and solvation (ASA) terms, and evaluates interface hot-spots and mutations.
+* **`analysis.py`**: Computes the A-B interaction energy  using electrostatic (Mehler-Solmajer dielectric), Van der Waals, and solvation (ASA) terms, and evaluates interface hot-spots and mutations.
 
 ### Interface Definition
 * **`2VGB_interface.txt`**: List of interface residues identified between chains A and B.
@@ -24,6 +24,6 @@ This repository contains the scripts, processed structure files, and force-field
 
 ## Workflow Overview
 
-1. **Interface Identification**: Determine A–B interface residues using a distance cut-off (`interface_residues.py` → `2VGB_interface.txt`).
+1. **Interface Identification**: Determine A-B interface residues using a distance cut-off (`interface_residues.py` → `2VGB_interface.txt`).
 2. **Structure Preparation & Parameterization**: Clean and repair the `2VGB` structure, assign `amber99sb-ildn` parameters via GROMACS (`pdb2gmx`), and convert them into `.pdbqt` and `.vdwprm` formats (`prepare_files_from_gromacs.py`).
 3. **Energy Analysis**: Run `analysis.py` to compute pairwise and residue-level interaction energies for the wild-type dimer, perform *in silico* alanine scanning, and compare against the `E427A` and `R569Q` variants.
